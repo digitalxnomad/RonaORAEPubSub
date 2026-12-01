@@ -41,7 +41,24 @@ The incoming `transaction.transactionType` drives two key output fields (**SLFTT
 | AR_PAYMENT | **43** | |
 | VOID | **87** | |
 | POST_VOID | **88** | |
-| EXCHANGE, NONMERCH, SERVICE, CANCEL | **01** | Default fallback (logs a warning) |
+| EXCHANGE | **11** | Exchange return leg — maps exactly like a RETURN (MIM-11664) |
+| NONMERCH, SERVICE, CANCEL | **01** | Default fallback (logs a warning) |
+
+### Exchanges (MIM-11664)
+
+An exchange arrives as two payloads, and each is mapped on its own:
+
+| Leg | Identified by | Mapping |
+|-----|---------------|---------|
+| Return | `transactionType` = `EXCHANGE` (subType `EXCHANGE_WITH_RECEIPT`) | Identical to a RETURN with receipt: `SLFTTP`/`SLFLNT` 11, `SLFQTN` `-`, `SLFRSN` `RRT0` + reason, original-transaction fields from `references.originalEvent`, `SLFRFD` blank |
+| Sale | `transactionType` = `SALE` **and** `order.externalIds` has `TACTILL` / `EXCHANGE` | A normal sale, except the SKU line's `SLFRFD` = the `MMS` entry of `references.correlationIds` (the return leg, e.g. `617000850507`), padded to 16. Eco fee and tax lines stay blank |
+
+Both legs carry the `TACTILL` / `EXCHANGE` marker, so the transaction type is what separates them.
+RIMTNF is a straight passthrough on both legs: each carries MI for the smaller of the returned and
+purchased value, and the balance is an ordinary tender on the leg it belongs to.
+
+An `EXCHANGE` with any other subType (no receipt) is out of scope; it logs a warning and maps as a
+return, with zeros for the original transaction when `originalEvent` is absent.
 
 ---
 
@@ -58,7 +75,7 @@ The incoming `transaction.transactionType` drives two key output fields (**SLFTT
 | 3 | Customer ID exists | **02** |
 | 4 | Default | **01** |
 
-### For RETURN Transactions
+### For RETURN and EXCHANGE (return leg) Transactions
 
 | Priority | Condition | SLFLNT |
 |----------|-----------|--------|
@@ -211,7 +228,7 @@ Evaluated **per line**, not per transaction (an ADJUSTMENT carries return and sa
 
 | Line | SLFQTN | Rule |
 |------|--------|------|
-| Any line of a RETURN | `-` | Negative quantity for returns |
+| Any line of a RETURN or EXCHANGE | `-` | Negative quantity for returns |
 | ADJUSTMENT return leg | `-` | The return half of a pair |
 | ADJUSTMENT re-sale leg | *(blank)* | The sale half of a pair |
 | All others | *(blank)* | Positive quantity |

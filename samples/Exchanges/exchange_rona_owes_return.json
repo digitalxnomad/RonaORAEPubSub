@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "2.0.0",
+  "messageType": "RetailEvent",
+  "eventType": "ORIGINAL",
+  "eventId": "7533254321974051631",
+  "occurredAt": "2026-11-30T19:43:38Z",
+  "ingestedAt": "2026-11-30T19:43:46Z",
+  "businessContext": {
+    "businessDay": "2026-11-30",
+    "channel": "STORE",
+    "fulfillment": "CARRYOUT",
+    "store": {
+      "currency": "CAD",
+      "storeId": "61700",
+      "taxArea": "BC"
+    },
+    "workstation": {
+      "registerId": "85",
+      "sequenceNumber": 507,
+      "type": "POS"
+    }
+  },
+  "eventCategory": "TRANSACTION",
+  "eventSubType": "transactionSale",
+  "transaction": {
+    "transactionType": "EXCHANGE",
+    "subType": "EXCHANGE_WITH_RECEIPT",
+    "items": [
+      {
+        "attributes": {
+          "x-epp-coverage-identifier": "0"
+        },
+        "fees": [
+          {
+            "amount": {
+              "currency": "CAD",
+              "value": "-6.95"
+            },
+            "authority": "BC",
+            "code": "1569",
+            "type": "ECO"
+          }
+        ],
+        "item": {
+          "description": "MICROWAVE COUNTERTOP 1.3CFT BK",
+          "sku": "051254781"
+        },
+        "lineId": "17960677968720302774",
+        "pricing": {
+          "extendedPrice": {
+            "currency": "CAD",
+            "value": "-178.00"
+          },
+          "originalUnitPrice": {
+            "currency": "CAD",
+            "value": "-178.00"
+          },
+          "priceVehicle": "REG:ORG",
+          "unitPrice": {
+            "currency": "CAD",
+            "value": "178.00"
+          }
+        },
+        "quantity": {
+          "uom": "EA",
+          "value": -1
+        },
+        "return": {
+          "originalLineId": "1",
+          "reason": "0204"
+        },
+        "taxes": [
+          {
+            "amount": {
+              "currency": "CAD",
+              "value": "-9.25"
+            },
+            "jurisdiction": {
+              "region": "FED"
+            },
+            "taxCode": "GST"
+          },
+          {
+            "amount": {
+              "currency": "CAD",
+              "value": "-12.95"
+            },
+            "jurisdiction": {
+              "region": "BC"
+            },
+            "taxCode": "PST"
+          }
+        ]
+      }
+    ],
+    "tenders": [
+      {
+        "amount": {
+          "currency": "CAD",
+          "value": "-70.55"
+        },
+        "method": "MI",
+        "tenderId": "MI"
+      },
+      {
+        "amount": {
+          "currency": "CAD",
+          "value": "-136.60"
+        },
+        "card": {
+          "responseCode": "SETTLE"
+        },
+        "method": "CASH",
+        "tenderId": "CA"
+      }
+    ],
+    "totals": {
+      "cashRounding": {
+        "currency": "CAD",
+        "value": "0.00"
+      },
+      "changeDue": {
+        "currency": "CAD",
+        "value": "0.00"
+      },
+      "discounts": {
+        "currency": "CAD",
+        "value": "0.00"
+      },
+      "gross": {
+        "currency": "CAD",
+        "value": "-178.00"
+      },
+      "net": {
+        "currency": "CAD",
+        "value": "-207.15"
+      },
+      "tax": {
+        "currency": "CAD",
+        "value": "-22.20"
+      }
+    }
+  },
+  "promotions": [],
+  "references": {
+    "originalEvent": {
+      "businessDay": "2026-11-30",
+      "eventId": "7533253240266515921",
+      "registerId": "85",
+      "sequenceNumber": 506,
+      "storeId": "170"
+    },
+    "sourceTransactionId": "0507",
+    "correlationIds": [
+      {
+        "id": "617000850508",
+        "system": "MMS"
+      },
+      {
+        "id": "7533254385630275026",
+        "system": "TACTILL"
+      }
+    ]
+  },
+  "order": {
+    "externalIds": [
+      {
+        "system": "TACTILL",
+        "id": "EXCHANGE"
+      }
+    ]
+  },
+  "actor": {
+    "cashier": {
+      "loginId": "6018603"
+    },
+    "customer": {
+      "customerIdToken": ""
+    }
+  }
+}

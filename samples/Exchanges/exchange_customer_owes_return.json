@@ -1,0 +1,159 @@
+{
+  "schemaVersion": "2.0.0",
+  "messageType": "RetailEvent",
+  "eventType": "ORIGINAL",
+  "eventId": "7533252183734649646",
+  "occurredAt": "2026-11-30T19:35:20Z",
+  "ingestedAt": "2026-11-30T19:35:21Z",
+  "businessContext": {
+    "businessDay": "2026-11-30",
+    "channel": "STORE",
+    "fulfillment": "CARRYOUT",
+    "store": {
+      "currency": "CAD",
+      "storeId": "61700",
+      "taxArea": "BC"
+    },
+    "workstation": {
+      "registerId": "85",
+      "sequenceNumber": 504,
+      "type": "POS"
+    }
+  },
+  "eventCategory": "TRANSACTION",
+  "eventSubType": "transactionSale",
+  "transaction": {
+    "transactionType": "EXCHANGE",
+    "subType": "EXCHANGE_WITH_RECEIPT",
+    "items": [
+      {
+        "attributes": {
+          "x-epp-coverage-identifier": "0"
+        },
+        "item": {
+          "description": "HAMMER 20OZ STEEL",
+          "sku": "019062038"
+        },
+        "lineId": "179606728657169811076",
+        "pricing": {
+          "extendedPrice": {
+            "currency": "CAD",
+            "value": "-55.99"
+          },
+          "originalUnitPrice": {
+            "currency": "CAD",
+            "value": "-55.99"
+          },
+          "priceVehicle": "REG:ORG",
+          "unitPrice": {
+            "currency": "CAD",
+            "value": "55.99"
+          }
+        },
+        "quantity": {
+          "uom": "EA",
+          "value": -1
+        },
+        "return": {
+          "originalLineId": "1",
+          "reason": "0204"
+        },
+        "taxes": [
+          {
+            "amount": {
+              "currency": "CAD",
+              "value": "-2.80"
+            },
+            "jurisdiction": {
+              "region": "FED"
+            },
+            "taxCode": "GST"
+          },
+          {
+            "amount": {
+              "currency": "CAD",
+              "value": "-3.92"
+            },
+            "jurisdiction": {
+              "region": "BC"
+            },
+            "taxCode": "PST"
+          }
+        ]
+      }
+    ],
+    "tenders": [
+      {
+        "amount": {
+          "currency": "CAD",
+          "value": "-62.71"
+        },
+        "method": "MI",
+        "tenderId": "MI"
+      }
+    ],
+    "totals": {
+      "cashRounding": {
+        "currency": "CAD",
+        "value": "0.00"
+      },
+      "changeDue": {
+        "currency": "CAD",
+        "value": "0.00"
+      },
+      "discounts": {
+        "currency": "CAD",
+        "value": "0.00"
+      },
+      "gross": {
+        "currency": "CAD",
+        "value": "-55.99"
+      },
+      "net": {
+        "currency": "CAD",
+        "value": "-62.71"
+      },
+      "tax": {
+        "currency": "CAD",
+        "value": "-6.72"
+      }
+    }
+  },
+  "promotions": [],
+  "references": {
+    "originalEvent": {
+      "businessDay": "2026-11-30",
+      "eventId": "7533250291235787213",
+      "registerId": "85",
+      "sequenceNumber": 503,
+      "storeId": "170"
+    },
+    "sourceTransactionId": "0504",
+    "correlationIds": [
+      {
+        "id": "617000850505",
+        "system": "MMS"
+      },
+      {
+        "id": "7533251703807840594",
+        "system": "TACTILL"
+      }
+    ]
+  },
+  "order": {
+    "externalIds": [
+      {
+        "system": "TACTILL",
+        "id": "EXCHANGE"
+      }
+    ]
+  },
+  "actor": {
+    "cashier": {
+      "loginId": "6018603"
+    },
+    "customer": {
+      "customerIdToken": ""
+    }
+  }
+}

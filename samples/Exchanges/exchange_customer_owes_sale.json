@@ -1,0 +1,174 @@
+{
+  "schemaVersion": "2.0.0",
+  "messageType": "RetailEvent",
+  "eventType": "ORIGINAL",
+  "eventId": "7533251703807840594",
+  "occurredAt": "2026-11-30T19:35:20Z",
+  "ingestedAt": "2026-11-30T19:35:21Z",
+  "businessContext": {
+    "businessDay": "2026-11-30",
+    "channel": "STORE",
+    "fulfillment": "CARRYOUT",
+    "store": {
+      "currency": "CAD",
+      "storeId": "61700",
+      "taxArea": "BC"
+    },
+    "workstation": {
+      "registerId": "85",
+      "sequenceNumber": 505,
+      "type": "POS"
+    }
+  },
+  "eventCategory": "TRANSACTION",
+  "eventSubType": "transactionSale",
+  "transaction": {
+    "transactionType": "SALE",
+    "items": [
+      {
+        "attributes": {
+          "x-epp-coverage-identifier": "3"
+        },
+        "fees": [
+          {
+            "amount": {
+              "currency": "CAD",
+              "value": "0.80"
+            },
+            "authority": "BC",
+            "code": "1",
+            "type": "ECO"
+          }
+        ],
+        "item": {
+          "description": "DRILL HAMMER CORDL. 1/2\" 18V",
+          "sku": "051239074"
+        },
+        "lineId": "1796067223450148171581",
+        "pricing": {
+          "extendedPrice": {
+            "currency": "CAD",
+            "value": "229.00"
+          },
+          "originalUnitPrice": {
+            "currency": "CAD",
+            "value": "229.00"
+          },
+          "priceVehicle": "REG:ORG",
+          "unitPrice": {
+            "currency": "CAD",
+            "value": "229.00"
+          }
+        },
+        "quantity": {
+          "uom": "EA",
+          "value": 1
+        },
+        "taxes": [
+          {
+            "amount": {
+              "currency": "CAD",
+              "value": "11.49"
+            },
+            "jurisdiction": {
+              "region": "FED"
+            },
+            "ratePercent": "5",
+            "taxCode": "GST"
+          },
+          {
+            "amount": {
+              "currency": "CAD",
+              "value": "16.09"
+            },
+            "jurisdiction": {
+              "region": "BC"
+            },
+            "ratePercent": "7",
+            "taxCode": "PST"
+          }
+        ]
+      }
+    ],
+    "tenders": [
+      {
+        "amount": {
+          "currency": "CAD",
+          "value": "194.65"
+        },
+        "card": {
+          "responseCode": "SETTLE"
+        },
+        "method": "CASH",
+        "tenderId": "CA"
+      },
+      {
+        "amount": {
+          "currency": "CAD",
+          "value": "62.71"
+        },
+        "method": "MI",
+        "tenderId": "MI"
+      }
+    ],
+    "totals": {
+      "cashRounding": {
+        "currency": "CAD",
+        "value": "-0.02"
+      },
+      "changeDue": {
+        "currency": "CAD",
+        "value": "0.00"
+      },
+      "discounts": {
+        "currency": "CAD",
+        "value": "0.00"
+      },
+      "fees": {
+        "currency": "CAD",
+        "value": "0.80"
+      },
+      "gross": {
+        "currency": "CAD",
+        "value": "229.00"
+      },
+      "net": {
+        "currency": "CAD",
+        "value": "257.36"
+      },
+      "tax": {
+        "currency": "CAD",
+        "value": "27.58"
+      }
+    }
+  },
+  "promotions": [],
+  "references": {
+    "correlationIds": [
+      {
+        "id": "617000850504",
+        "system": "MMS"
+      },
+      {
+        "id": "7533252183734649646",
+        "system": "TACTILL"
+      }
+    ]
+  },
+  "order": {
+    "externalIds": [
+      {
+        "system": "TACTILL",
+        "id": "EXCHANGE"
+      }
+    ]
+  },
+  "actor": {
+    "cashier": {
+      "loginId": "6018603"
+    },
+    "customer": {
+      "customerIdToken": ""
+    }
+  }
+}

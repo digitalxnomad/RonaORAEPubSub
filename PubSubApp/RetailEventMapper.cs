@@ -28,6 +28,24 @@ class RetailEventMapper
         // tender lines get TNFTTP = "11" and TNFAUT = the line's own TNFAMT as 6 digits.
         bool isVoidGiftCard = IsVoidGiftCard(retailEvent);
 
+        // Exchange (MIM-11664): two payloads. The return leg is transactionType EXCHANGE and maps exactly
+        // like a return with receipt. The sale leg is a SALE carrying TACTILL / EXCHANGE in order.externalIds
+        // (the return leg carries the marker too, so the transaction type is what tells them apart); it maps
+        // as a normal sale except that SLFRFD names the return leg by its MMS correlation ID.
+        bool isExchangeSale = retailEvent.Transaction?.TransactionType == "SALE" && IsExchangeOrder(retailEvent);
+        string exchangeReturnMmsId = isExchangeSale ? GetMmsCorrelationId(retailEvent) ?? "" : "";
+        if (isExchangeSale && exchangeReturnMmsId.Length == 0)
+        {
+            SimpleLogger.LogWarning("⚠ Exchange sale has no MMS correlationId; SLFRFD left blank");
+        }
+        if (retailEvent.Transaction?.TransactionType == "EXCHANGE" &&
+            retailEvent.Transaction.SubType != "EXCHANGE_WITH_RECEIPT")
+        {
+            // Out of scope for MIM-11664; mapped as a return so it still reaches MMS (zeros for the
+            // original transaction when there is no originalEvent, as on RETURN_NO_RECEIPT).
+            SimpleLogger.LogWarning($"⚠ Exchange subType '{retailEvent.Transaction.SubType}' is not EXCHANGE_WITH_RECEIPT; mapped as a return");
+        }
+
         // Tax-exemption transaction (Ontario First Nation partial exemption): when true, every SKU line
         // gets SLFTE1/2/N populated (outside Ontario SLFTE1/2 only where that SKU's tax is exempted),
         // and the SKU whose taxes[].status == "A" gets SLFTX3 = "O".
@@ -360,7 +378,9 @@ class RetailEventMapper
 
                 // Reference fields
                 orderRecord.ReferenceCode = ""; // SLFRFC - Always empty string
-                orderRecord.ReferenceDesc = ""; // SLFRFD - Always empty string
+                // SLFRFD - blank, except the exchange sale leg (the return leg's 12-character MMS ID, padded
+                // to 16). SODA / Endless Aisle / Web Tendering lines overwrite it with their own reference below.
+                orderRecord.ReferenceDesc = isExchangeSale ? PadOrTruncate(exchangeReturnMmsId, 16) : "";
 
                 // SLFOTS, SLFOTD, SLFOTR, SLFOTT - original-transaction reference (computed once above)
                 orderRecord.OriginalTxStore = origTxStore;
@@ -408,7 +428,7 @@ class RetailEventMapper
                 string pvCodeForRsn = orderRecord.PriceVehicleCode?.Trim() ?? "";
                 string overrideReason = item.Pricing?.PriceOverride?.Reason ?? "";
 
-                if (transType == "RETURN")
+                if (IsReturnTransactionType(transType))
                     reasonCode = "RRT0" + (item.Return?.Reason ?? ""); // RRT0 + return.reason (e.g. "RRT00204"), same shape as POV0 below
                 else if (transType == "ADJUSTMENT" && isReturnLine)
                     reasonCode = "RRT02010"; // TACO-75: return.reason is a PRPORS price-override code (e.g. 1502), not a return reason; 2010 = "Price"
@@ -1561,6 +1581,26 @@ class RetailEventMapper
                 string.Equals(e.Id, "PAYMENT_ON_ACCOUNT_ORDER", StringComparison.OrdinalIgnoreCase)) ?? false;
         }
 
+        // A RETURN, or the return leg of an exchange (MIM-11664), which maps identically.
+        private static bool IsReturnTransactionType(string? transactionType) =>
+            transactionType is "RETURN" or "EXCHANGE";
+
+        // Either leg of an exchange: order.externalIds[] contains system "TACTILL" with id "EXCHANGE".
+        private bool IsExchangeOrder(RetailEvent retailEvent)
+        {
+            return retailEvent.Order?.ExternalIds?.Any(e =>
+                string.Equals(e.System, "TACTILL", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(e.Id, "EXCHANGE", StringComparison.OrdinalIgnoreCase)) ?? false;
+        }
+
+        // references.correlationIds[] entry with system "MMS": on an exchange leg, the other leg's ID.
+        private static string? GetMmsCorrelationId(RetailEvent retailEvent)
+        {
+            return retailEvent.References?.CorrelationIds?
+                .FirstOrDefault(c => string.Equals(c.System, "MMS", StringComparison.OrdinalIgnoreCase))?
+                .Id?.Trim();
+        }
+
         // Check if transaction is a void gift card:
         // order.externalIds[] contains system "TACTILL" with id "VOID_GC_ORDER".
         private bool IsVoidGiftCard(RetailEvent retailEvent)
@@ -1734,7 +1774,7 @@ class RetailEventMapper
         private bool IsReturnLine(RetailEvent retailEvent, TransactionItem item, AdjustmentPairing pairing)
         {
             string transType = retailEvent.Transaction?.TransactionType ?? "";
-            if (transType == "RETURN") return true;
+            if (IsReturnTransactionType(transType)) return true;
             if (transType != "ADJUSTMENT") return false;
 
             if (pairing.IsPaired(item)) return !pairing.IsSaleLeg(item);
@@ -2611,6 +2651,7 @@ class RetailEventMapper
             {
                 "SALE" => "01",          // Regular sale (no employee discount)
                 "RETURN" => "11",        // Return transactions
+                "EXCHANGE" => "11",      // Exchange return leg: a return with receipt (MIM-11664)
                 "ADJUSTMENT" => "11",    // Price adjustment: return + re-sale in one transaction; TTP stays 11 on every line
                 "AR_PAYMENT" => "43",    // AR Payment
                 "VOID" => "87",          // Current transaction void
@@ -2640,8 +2681,8 @@ class RetailEventMapper
                 return "01";
             }
 
-            // Handle RETURN transactions (SLFTTP = 11)
-            if (input == "RETURN")
+            // Handle RETURN transactions and the exchange return leg (SLFTTP = 11)
+            if (IsReturnTransactionType(input))
             {
                 // Return in gift card → SLFLNT = "45"
                 if (hasGiftCardTender)

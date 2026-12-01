@@ -383,7 +383,15 @@ Log entries include:
 
 ## Version History
 
-### v1.0.122 (11/23/26) ✨ Current
+### v1.0.123 (12/01/26) ✨ Current
+**Exchanges: the return leg maps as a return with receipt and the sale leg carries the return's MMS ID in `SLFRFD` (MIM-11664).**
+- 🔧 **Return leg (`transactionType` `EXCHANGE`)** maps exactly like a return with receipt: `SLFTTP`/`SLFLNT` 11, `SLFQTN` `-`, `SLFRSN` `RRT0` + reason, original-transaction fields from `references.originalEvent`, `TNFTTP` 11. It used to fall through to the sale default (`SLFTTP` 01) with a warning.
+- ✨ **Sale leg (`SALE` + `order.externalIds` `TACTILL`/`EXCHANGE`)**: the SKU line's `SLFRFD` = the `MMS` entry of `references.correlationIds` (the return leg's store + register + transaction, e.g. `617000850507`), padded to 16. Eco fee and tax lines stay blank.
+- ℹ️ RIMTNF unchanged: both legs pass their MI and balance tenders through as sent.
+- ℹ️ An `EXCHANGE` without `EXCHANGE_WITH_RECEIPT` (out of scope) logs a warning and maps as a return.
+- ✨ New samples `samples/Exchanges/` (store 170, 11/30) with baselines; new tests in `PubSubApp.Tests/ExchangeTests.cs`.
+
+### v1.0.122 (11/23/26)
 **Price adjustment: the return leg uses return reason `RRT02010` and the sale leg maps as a price override (TACO-75).**
 - 🔧 **Return leg (`SLFLNT` 11) `SLFRSN` = `RRT02010`** on every price adjustment. It used to be `POV0` + `return.reason`, but that reason is a price-override code (e.g. 1502 Price Match), which is not valid on a return line. WDRTRC 2010 = "Price".
 - 🔧 **Sale leg (`SLFLNT` 01) maps like a price override:**
