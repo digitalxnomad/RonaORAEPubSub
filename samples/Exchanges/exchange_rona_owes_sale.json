@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "2.0.0",
+  "messageType": "RetailEvent",
+  "eventType": "ORIGINAL",
+  "eventId": "7533254385630275026",
+  "occurredAt": "2026-11-30T19:43:37Z",
+  "ingestedAt": "2026-11-30T19:43:46Z",
+  "businessContext": {
+    "businessDay": "2026-11-30",
+    "channel": "STORE",
+    "fulfillment": "CARRYOUT",
+    "store": {
+      "currency": "CAD",
+      "storeId": "61700",
+      "taxArea": "BC"
+    },
+    "workstation": {
+      "registerId": "85",
+      "sequenceNumber": 508,
+      "type": "POS"
+    }
+  },
+  "eventCategory": "TRANSACTION",
+  "eventSubType": "transactionSale",
+  "transaction": {
+    "transactionType": "SALE",
+    "items": [
+      {
+        "attributes": {
+          "x-epp-coverage-identifier": "0"
+        },
+        "item": {
+          "description": "HAMMER 16OZ SOLID STEEL",
+          "sku": "019062028"
+        },
+        "lineId": "1796067806702446108665",
+        "pricing": {
+          "extendedPrice": {
+            "currency": "CAD",
+            "value": "62.99"
+          },
+          "originalUnitPrice": {
+            "currency": "CAD",
+            "value": "62.99"
+          },
+          "priceVehicle": "REG:ORG",
+          "unitPrice": {
+            "currency": "CAD",
+            "value": "62.99"
+          }
+        },
+        "quantity": {
+          "uom": "EA",
+          "value": 1
+        },
+        "taxes": [
+          {
+            "amount": {
+              "currency": "CAD",
+              "value": "3.15"
+            },
+            "jurisdiction": {
+              "region": "FED"
+            },
+            "ratePercent": "5",
+            "taxCode": "GST"
+          },
+          {
+            "amount": {
+              "currency": "CAD",
+              "value": "4.41"
+            },
+            "jurisdiction": {
+              "region": "BC"
+            },
+            "ratePercent": "7",
+            "taxCode": "PST"
+          }
+        ]
+      }
+    ],
+    "tenders": [
+      {
+        "amount": {
+          "currency": "CAD",
+          "value": "70.55"
+        },
+        "method": "MI",
+        "tenderId": "MI"
+      }
+    ],
+    "totals": {
+      "cashRounding": {
+        "currency": "CAD",
+        "value": "0.00"
+      },
+      "changeDue": {
+        "currency": "CAD",
+        "value": "0.00"
+      },
+      "discounts": {
+        "currency": "CAD",
+        "value": "0.00"
+      },
+      "gross": {
+        "currency": "CAD",
+        "value": "62.99"
+      },
+      "net": {
+        "currency": "CAD",
+        "value": "70.55"
+      },
+      "tax": {
+        "currency": "CAD",
+        "value": "7.56"
+      }
+    }
+  },
+  "promotions": [],
+  "references": {
+    "correlationIds": [
+      {
+        "id": "617000850507",
+        "system": "MMS"
+      },
+      {
+        "id": "7533254321974051631",
+        "system": "TACTILL"
+      }
+    ]
+  },
+  "order": {
+    "externalIds": [
+      {
+        "system": "TACTILL",
+        "id": "EXCHANGE"
+      }
+    ]
+  },
+  "actor": {
+    "cashier": {
+      "loginId": "6018603"
+    },
+    "customer": {
+      "customerIdToken": ""
+    }
+  }
+}

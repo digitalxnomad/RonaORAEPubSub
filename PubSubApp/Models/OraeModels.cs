@@ -56,6 +56,11 @@ public class References
     // Absent on RETURN_NO_RECEIPT, so every consumer must handle null.
     [JsonPropertyName("originalEvent")]
     public OriginalEventRef? OriginalEvent { get; set; }
+
+    // Exchanges (MIM-11664): each leg names the other. The MMS entry is 5-digit store + 3-digit
+    // register + 4-digit transaction; the TACTILL entry is the other leg's 19-digit event ID.
+    [JsonPropertyName("correlationIds")]
+    public List<ExternalId>? CorrelationIds { get; set; }
 }
 
 public class OriginalEventRef
@@ -78,7 +83,7 @@ public class Transaction
     [JsonPropertyName("transactionType")]
     public string? TransactionType { get; set; }
 
-    // RETURN transactions only: "RETURN_WITH_RECEIPT" or "RETURN_NO_RECEIPT"
+    // RETURN: "RETURN_WITH_RECEIPT" or "RETURN_NO_RECEIPT". EXCHANGE (return leg): "EXCHANGE_WITH_RECEIPT".
     [JsonPropertyName("subType")]
     public string? SubType { get; set; }
 
