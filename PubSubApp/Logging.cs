@@ -5,14 +5,27 @@ namespace PubSubApp
     public static class SimpleLogger
     {
         private static readonly object _lock = new object();
-        private static string _logFilePath = "c:\\opt\\transactiontree\\pubsub\\log\\pubsub.log";
+        internal const string DefaultLogFilePath = "c:\\opt\\transactiontree\\pubsub\\log\\pubsub.log";
+        private const string DefaultLogFileName = "pubsub.log";
+        private static string _logFilePath = DefaultLogFilePath;
 
         public static void SetLogPath(string path, string projectId)
         {
-            string? directory = Path.GetDirectoryName(_logFilePath);
-            string fileNameWithoutExt = Path.GetFileNameWithoutExtension(_logFilePath);
-            string ext = Path.GetExtension(_logFilePath);
-            _logFilePath = Path.Combine(directory ?? ".", $"{fileNameWithoutExt}_{projectId}{ext}");
+            _logFilePath = BuildLogFilePath(path, projectId);
+        }
+
+        // Empty path keeps the deployed default. A path with an extension is a file template;
+        // anything else is a directory that gets pubsub.log. The _<projectId> suffix is always added.
+        internal static string BuildLogFilePath(string? path, string projectId)
+        {
+            string template = string.IsNullOrWhiteSpace(path)
+                ? DefaultLogFilePath
+                : Path.HasExtension(path) ? path : Path.Combine(path, DefaultLogFileName);
+
+            string? directory = Path.GetDirectoryName(template);
+            string fileNameWithoutExt = Path.GetFileNameWithoutExtension(template);
+            string ext = Path.GetExtension(template);
+            return Path.Combine(directory ?? ".", $"{fileNameWithoutExt}_{projectId}{ext}");
         }
 
         public static void Log(string message)
