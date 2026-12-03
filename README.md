@@ -383,7 +383,14 @@ Log entries include:
 
 ## Version History
 
-### v1.0.123 (12/01/26) ✨ Current
+### v1.0.124 (12/03/26) ✨ Current
+**Void payment: every RIMSLF line of a voided return carries `SLFRFD` `void payment` (MIM-11904).**
+- ✨ **A return (`RETURN`/`RETURN_WITH_RECEIPT`) whose `order.externalIds` has `TACTILL`/`VOID PAYMENT`** gets `SLFRFD` = `void payment`, padded to 16, on every RIMSLF line: SKU, eco fee and tax lines. It also replaces any SODA / Endless Aisle / Web Tendering reference on that transaction.
+- ℹ️ Everything else maps as a return with receipt (`SLFTTP`/`SLFLNT` 11, `TNFTTP` 11 with the negative amount, as on MIM-10613). RIMTNF is unchanged.
+- ℹ️ A return without the marker, and a sale that carries it, keep today's `SLFRFD`.
+- ✨ New sample `samples/Void Payment/void_payment_return.json` (store 41100, 12/03) with baseline; new tests in `PubSubApp.Tests/VoidPaymentTests.cs`.
+
+### v1.0.123 (12/01/26)
 **Exchanges: the return leg maps as a return with receipt and the sale leg carries the return's MMS ID in `SLFRFD` (MIM-11664).**
 - 🔧 **Return leg (`transactionType` `EXCHANGE`)** maps exactly like a return with receipt: `SLFTTP`/`SLFLNT` 11, `SLFQTN` `-`, `SLFRSN` `RRT0` + reason, original-transaction fields from `references.originalEvent`, `TNFTTP` 11. It used to fall through to the sale default (`SLFTTP` 01) with a warning.
 - ✨ **Sale leg (`SALE` + `order.externalIds` `TACTILL`/`EXCHANGE`)**: the SKU line's `SLFRFD` = the `MMS` entry of `references.correlationIds` (the return leg's store + register + transaction, e.g. `617000850507`), padded to 16. Eco fee and tax lines stay blank.

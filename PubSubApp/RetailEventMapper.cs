@@ -28,6 +28,10 @@ class RetailEventMapper
         // tender lines get TNFTTP = "11" and TNFAUT = the line's own TNFAMT as 6 digits.
         bool isVoidGiftCard = IsVoidGiftCard(retailEvent);
 
+        // Void payment (MIM-11904): a return carrying TACTILL / VOID PAYMENT in order.externalIds. Every
+        // RIMSLF line (SKU, fee and tax) gets SLFRFD = "void payment"; everything else maps as a return.
+        bool isVoidPayment = IsReturnTransactionType(retailEvent.Transaction?.TransactionType) && IsVoidPayment(retailEvent);
+
         // Exchange (MIM-11664): two payloads. The return leg is transactionType EXCHANGE and maps exactly
         // like a return with receipt. The sale leg is a SALE carrying TACTILL / EXCHANGE in order.externalIds
         // (the return leg carries the marker too, so the transaction type is what tells them apart); it maps
@@ -1324,6 +1328,18 @@ class RetailEventMapper
                 sequence++;
             }
 
+            if (isVoidPayment)
+            {
+                // Overrides any SODA / Endless Aisle / Web Tendering reference: the ticket puts the
+                // marker on every line of the transaction.
+                string? voidPaymentRef = PadOrTruncate("void payment", 16);
+                foreach (var orderRecord in recordSet.OrderRecords)
+                {
+                    orderRecord.ReferenceDesc = voidPaymentRef;
+                }
+                SimpleLogger.LogInfo("Void payment return: SLFRFD set to 'void payment' on every RIMSLF line");
+            }
+
             // Map ALL tenders - create TenderRecord(s) per tender
             // For CASH tenders: up to 3 records (CA amount, ZZ changeDue, PR cashRounding)
             // For non-CASH tenders: 1 record per tender
@@ -1608,6 +1624,14 @@ class RetailEventMapper
             return retailEvent.Order?.ExternalIds?.Any(e =>
                 string.Equals(e.System, "TACTILL", StringComparison.OrdinalIgnoreCase) &&
                 string.Equals(e.Id, "VOID_GC_ORDER", StringComparison.OrdinalIgnoreCase)) ?? false;
+        }
+
+        // Void payment (MIM-11904): order.externalIds[] contains system "TACTILL" with id "VOID PAYMENT".
+        private static bool IsVoidPayment(RetailEvent retailEvent)
+        {
+            return retailEvent.Order?.ExternalIds?.Any(e =>
+                string.Equals(e.System, "TACTILL", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(e.Id, "VOID PAYMENT", StringComparison.OrdinalIgnoreCase)) ?? false;
         }
 
         // TNFAUT = the line's TNFAMT (11-digit implied-cents amount, sign carried separately in TNFAMN)

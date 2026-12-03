@@ -1,0 +1,156 @@
+{
+    "schemaVersion": "2.0.0",
+    "messageType": "RetailEvent",
+    "eventType": "ORIGINAL",
+    "eventId": "7534333106828360482",
+    "occurredAt": "2026-12-03T19:09:54Z",
+    "ingestedAt": "2026-12-03T19:09:55Z",
+    "businessContext": {
+        "businessDay": "2026-12-03",
+        "channel": "STORE",
+        "fulfillment": "CARRYOUT",
+        "store": {
+            "currency": "CAD",
+            "storeId": "41100",
+            "taxArea": "QC"
+        },
+        "workstation": {
+            "registerId": "35",
+            "sequenceNumber": 192,
+            "type": "POS"
+        }
+    },
+    "eventCategory": "TRANSACTION",
+    "eventSubType": "transactionSale",
+    "transaction": {
+        "transactionType": "RETURN",
+        "subType": "RETURN_WITH_RECEIPT",
+        "items": [
+            {
+                "attributes": {
+                    "x-epp-coverage-identifier": "0"
+                },
+                "item": {
+                    "description": "PINCEAU DROIT BOIS.NAT. 50MM",
+                    "sku": "000123458"
+                },
+                "lineId": "179632499427247984898",
+                "pricing": {
+                    "extendedPrice": {
+                        "currency": "CAD",
+                        "value": "-5.85"
+                    },
+                    "originalUnitPrice": {
+                        "currency": "CAD",
+                        "value": "-5.85"
+                    },
+                    "priceVehicle": "REG:ORG",
+                    "unitPrice": {
+                        "currency": "CAD",
+                        "value": "5.85"
+                    }
+                },
+                "quantity": {
+                    "uom": "CH",
+                    "value": -1
+                },
+                "return": {
+                    "originalLineId": "1",
+                    "reason": "0204"
+                },
+                "taxes": [
+                    {
+                        "amount": {
+                            "currency": "CAD",
+                            "value": "-0.29"
+                        },
+                        "jurisdiction": {
+                            "region": "FED"
+                        },
+                        "taxCode": "GST"
+                    },
+                    {
+                        "amount": {
+                            "currency": "CAD",
+                            "value": "-0.58"
+                        },
+                        "jurisdiction": {
+                            "region": "PQ"
+                        },
+                        "taxCode": "PST"
+                    }
+                ]
+            }
+        ],
+        "tenders": [
+            {
+                "amount": {
+                    "currency": "CAD",
+                    "value": "-6.72"
+                },
+                "card": {
+                    "authCode": "076879",
+                    "last4": "0011",
+                    "responseCode": "1[49]",
+                    "scheme": "VISA"
+                },
+                "method": "CREDIT",
+                "tenderId": "VI"
+            }
+        ],
+        "totals": {
+            "cashRounding": {
+                "currency": "CAD",
+                "value": "0.00"
+            },
+            "changeDue": {
+                "currency": "CAD",
+                "value": "0.00"
+            },
+            "discounts": {
+                "currency": "CAD",
+                "value": "0.00"
+            },
+            "gross": {
+                "currency": "CAD",
+                "value": "-5.85"
+            },
+            "net": {
+                "currency": "CAD",
+                "value": "-6.72"
+            },
+            "tax": {
+                "currency": "CAD",
+                "value": "-0.87"
+            }
+        }
+    },
+    "promotions": [
+    ],
+    "references": {
+        "originalEvent": {
+            "businessDay": "2026-12-03",
+            "eventId": "7534332848910984880",
+            "registerId": "35",
+            "sequenceNumber": 191,
+            "storeId": "41100"
+        },
+        "sourceTransactionId": "0192"
+    },
+    "order": {
+        "externalIds": [
+            {
+                "system": "TACTILL",
+                "id": "VOID PAYMENT"
+            }
+        ]
+    },
+    "actor": {
+        "cashier": {
+            "loginId": "2"
+        },
+        "customer": {
+            "customerIdToken": ""
+        }
+    }
+}
