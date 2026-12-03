@@ -60,6 +60,14 @@ purchased value, and the balance is an ordinary tender on the leg it belongs to.
 An `EXCHANGE` with any other subType (no receipt) is out of scope; it logs a warning and maps as a
 return, with zeros for the original transaction when `originalEvent` is absent.
 
+### Void Payment (MIM-11904)
+
+A void payment arrives as a return (`transactionType` `RETURN`, subType `RETURN_WITH_RECEIPT`) whose
+`order.externalIds` has `TACTILL` / `VOID PAYMENT`. It maps exactly like a return with receipt, except
+that **every** RIMSLF line of the transaction (SKU, eco fee and tax lines) gets `SLFRFD` = `void payment`,
+padded to 16. That replaces any SODA / Endless Aisle / Web Tendering reference on those lines. RIMTNF is
+unchanged (`TNFTTP` 11 with the negative amount, as on MIM-10613). The marker on a non-return is ignored.
+
 ---
 
 ## SLFLNT — Line Type
@@ -402,6 +410,7 @@ pre-v1.0.98 logic, which matters only for a payload whose region and rate disagr
 | `AdjustmentPairing.Build()` | ADJUSTMENT items linked by `parentLineId` sharing a SKU | Identifies each pair's return vs re-sale leg |
 | `IsReturnLine()` | Whole transaction is a RETURN, or this item is an adjustment return leg | Per-line return treatment (signs, pinned price fields) |
 | `IsItemWebTendering()` | Item `altIds` has `type="sodaType"`, `value="WEB_TENDERING"` | SLFLNT → 30, plus SLFORG and SLFRFD |
+| `IsVoidPayment()` | Return with `order.externalIds` `TACTILL` / `VOID PAYMENT` | SLFRFD → `void payment` on every RIMSLF line |
 
 ---
 
