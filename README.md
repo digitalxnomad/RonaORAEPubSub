@@ -192,7 +192,9 @@ own authority and line type:
 | Cross-region | Whatever jurisdictions appear — e.g. `XH` + `XG` + `XQ` |
 
 `ExtendedValue` / `ItemSellPrice` hold that jurisdiction's total across all SKUs. Provinces
-outside the sets above (Atlantic HST) still emit per-item tax records.
+outside the sets above (Atlantic HST) still emit per-item tax records. When the event has no
+`businessContext.store.taxArea`, the lines are still built per jurisdiction as long as every tax
+names a known `jurisdiction.region`; otherwise they fall back to per-item records.
 
 ### Tax Line Item Fields
 
@@ -383,7 +385,14 @@ Log entries include:
 
 ## Version History
 
-### v1.0.124 (12/03/26) ✨ Current
+### v1.0.125 (12/17/26) ✨ Current
+**Tax lines: events without a store tax area are grouped by each tax's own jurisdiction, so QC GST + QST no longer collapse into one `XH` line.**
+- 🔧 **No `businessContext.store.taxArea`** left the province unknown, so the mapper fell back to one per-item tax line. A QC item's GST and QST were summed under the first tax's authority (`FED`/`GST`) and defaulted to `XH` (HST Ontario). MMS's trace found 3 of these (stores 83224, 83010 and 41040; e.g. 83224 Web Tendering refund, 11/30: `XH` FED/GST 5.09-).
+- ✨ When every tax carries a known `jurisdiction.region` (`FED`, `PQ`, `BC`, `MB`, `SK`, `HON`, `HON1`), tax lines are built per jurisdiction as for a known province. That refund now writes `XG` FED/GST 1.70- and `XQ` PQ/PST 3.39-.
+- ℹ️ Events with a `taxArea`, events where any tax lacks a region, and Atlantic HST (`HNB`/`HNF`/`HNS`/`HPE`, per-item as before) map as before. No existing sample baseline changed.
+- ✨ New sample `samples/Tax Jurisdiction/wt_refund_qc_no_taxarea.json` with baseline; new tests in `PubSubApp.Tests/TaxJurisdictionTests.cs`.
+
+### v1.0.124 (12/03/26)
 **Void payment: every RIMSLF line of a voided return carries `SLFRFD` `void payment` (MIM-11904).**
 - ✨ **A return (`RETURN`/`RETURN_WITH_RECEIPT`) whose `order.externalIds` has `TACTILL`/`VOID PAYMENT`** gets `SLFRFD` = `void payment`, padded to 16, on every RIMSLF line: SKU, eco fee and tax lines. It also replaces any SODA / Endless Aisle / Web Tendering reference on that transaction.
 - ℹ️ Everything else maps as a return with receipt (`SLFTTP`/`SLFLNT` 11, `TNFTTP` 11 with the negative amount, as on MIM-10613). RIMTNF is unchanged.
