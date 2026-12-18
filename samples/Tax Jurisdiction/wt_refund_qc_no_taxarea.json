@@ -1,0 +1,67 @@
+{
+    "schemaVersion": "2.0.0",
+    "messageType": "RetailEvent",
+    "eventType": "ORIGINAL",
+    "eventId": "7533158535695243093",
+    "occurredAt": "2026-11-30T13:22:34Z",
+    "ingestedAt": "2026-11-30T13:22:34Z",
+    "businessContext": {
+        "businessDay": "2026-11-30",
+        "channel": "STORE",
+        "fulfillment": "CARRYOUT",
+        "store": { "currency": "CAD", "storeId": "83224" },
+        "workstation": { "registerId": "03", "sequenceNumber": 429, "type": "POS" }
+    },
+    "eventCategory": "TRANSACTION",
+    "eventSubType": "transactionSale",
+    "transaction": {
+        "transactionType": "RETURN",
+        "subType": "RETURN_NO_RECEIPT",
+        "items": [
+            {
+                "attributes": { "x-epp-coverage-identifier": "0" },
+                "item": {
+                    "altIds": [
+                        { "type": "SODA_ORDER", "value": "832240105498501" },
+                        { "type": "sodaType", "value": "WEB_TENDERING" },
+                        { "type": "sodaRef", "value": "832240105498501" }
+                    ],
+                    "description": "WEB SODA Item",
+                    "sku": "000000000"
+                },
+                "lineBusiness": { "detailType": "30" },
+                "lineId": "1",
+                "pricing": {
+                    "extendedPrice": { "currency": "CAD", "value": "34.00" },
+                    "priceOverride": { "overrideUnitPrice": { "currency": "CAD", "value": "-34.00" } },
+                    "priceVehicle": "REG:ORG",
+                    "unitPrice": { "currency": "CAD", "value": "-34.00" }
+                },
+                "quantity": { "uom": "EA", "value": -1 },
+                "taxes": [
+                    { "amount": { "currency": "CAD", "value": "-1.70" }, "jurisdiction": { "region": "FED" }, "taxCode": "GST" },
+                    { "amount": { "currency": "CAD", "value": "-3.39" }, "jurisdiction": { "region": "PQ" }, "taxCode": "PST" }
+                ]
+            }
+        ],
+        "tenders": [
+            {
+                "amount": { "currency": "CAD", "value": "-39.09" },
+                "card": { "authCode": "08746I", "emv": { "tags": { "invoiceNumber": "832240105498501", "magStrip": "W" } } },
+                "method": "WEBTENDER",
+                "tenderId": "PL"
+            }
+        ],
+        "totals": {
+            "cashRounding": { "currency": "CAD", "value": "0.00" },
+            "changeDue": { "currency": "CAD", "value": "0.00" },
+            "discounts": { "currency": "CAD", "value": "0.00" },
+            "gross": { "currency": "CAD", "value": "-34.00" },
+            "net": { "currency": "CAD", "value": "-39.09" },
+            "tax": { "currency": "CAD", "value": "-5.09" }
+        }
+    },
+    "promotions": [],
+    "extensions": { "x-authorization-code": "08746I", "x-authorization-source": "SODA" },
+    "actor": { "cashier": { "loginId": "4296278" }, "customer": { "customerIdToken": "" } }
+}

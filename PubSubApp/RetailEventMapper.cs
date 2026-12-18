@@ -1047,6 +1047,11 @@ class RetailEventMapper
             bool isOntario = province?.ToUpper() == "ON" || province?.ToUpper() == "ONTARIO";
             bool isGstPstProvince = province?.ToUpper() is "BC" or "MB" or "SK" or "QC";
             bool isGstOnlyProvince = province?.ToUpper() is "AB";
+            // Events without businessContext.store.taxArea leave the province unknown. When every
+            // tax still names its own jurisdiction, the bucketed path below classifies each tax by
+            // that jurisdiction alone, so use it rather than the per-item path, which summed a QC
+            // item's GST and QST into one line and defaulted it to XH.
+            bool taxesCarryJurisdiction = province == null && AllTaxesHaveKnownJurisdiction(retailEvent);
 
             // For Ontario: Create up to TWO tax records:
             //   - HON (13% HST) - accumulated sum of all HST taxes
@@ -1058,7 +1063,7 @@ class RetailEventMapper
             //   - Federal GST (FED -> XG) - accumulated sum of all taxes across all items
             //   - No tax line if tax total is zero
             // For other provinces: Create per-item tax records
-            if (isOntario || isGstPstProvince || isGstOnlyProvince)
+            if (isOntario || isGstPstProvince || isGstOnlyProvince || taxesCarryJurisdiction)
             {
                 // Aggregate every item tax into a bucket keyed by the TAX'S OWN jurisdiction, not
                 // the store province. Cross-region transactions (e.g. an ON-store price adjustment
@@ -2643,6 +2648,19 @@ class RetailEventMapper
             if (tax.TaxRate != null)
                 return tax.TaxRate.Value >= 0.04m && tax.TaxRate.Value <= 0.06m ? "FED" : provincialAuth;
             return "FED";
+        }
+
+        private static readonly HashSet<string> KnownTaxJurisdictions =
+            ["HON", "HON1", "FED", "PQ", "BC", "MB", "SK"];
+
+        private static bool AllTaxesHaveKnownJurisdiction(RetailEvent retailEvent)
+        {
+            var taxes = (retailEvent.Transaction?.Items ?? [])
+                .SelectMany(item => item.Taxes ?? [])
+                .Where(tax => tax.TaxAmount?.Value != null)
+                .ToList();
+            return taxes.Count > 0 && taxes.All(tax =>
+                KnownTaxJurisdictions.Contains(tax.Jurisdiction?.Region?.Trim().ToUpperInvariant() ?? ""));
         }
 
         private string MapTaxAuthToLineType(string taxAuthCode)
